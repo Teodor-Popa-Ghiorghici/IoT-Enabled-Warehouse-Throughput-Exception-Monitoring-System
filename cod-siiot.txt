@@ -1,0 +1,89 @@
+"""
+Raspberry Pi 5 + Senzor Breakbeam
+Trimite în ThingWorx doar proprietatea beamBroken
+"""
+
+import time
+import logging
+import requests
+
+from gpiozero import Button
+
+# ─────────────────────────────────────────────
+# Configurare ThingWorx
+# ─────────────────────────────────────────────
+THINGWORX_URL = "https://141.85.194.57:8443/Thingworx/Things/Conveior__Speed/Properties/*"
+
+APP_KEY = "eb43ca7b-a639-4b30-a467-0721d0fab640"
+
+THINGWORX_HEADERS = {
+    "Content-Type": "application/json",
+    "Accept": "application/json",
+    "AppKey": APP_KEY
+}
+
+# ─────────────────────────────────────────────
+# Configurare logging
+# ─────────────────────────────────────────────
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s"
+)
+
+log = logging.getLogger(_name_)
+
+# ─────────────────────────────────────────────
+# Configurare GPIO
+# ─────────────────────────────────────────────
+PIN_SENSOR = 17
+
+SENSOR_POLL_INTERVAL = 0.1
+
+sensor = Button(
+    PIN_SENSOR,
+    pull_up=True
+)
+
+# ─────────────────────────────────────────────
+# ThingWorx update
+# ─────────────────────────────────────────────
+def send_to_thingworx(beam_broken):
+    payload = {
+        "beamBroken": beam_broken
+    }
+
+    try:
+        response = requests.put(
+            THINGWORX_URL,
+            headers=THINGWORX_HEADERS,
+            json=payload,
+            verify=False,
+            timeout=5
+        )
+
+        log.info(
+            "Trimis către ThingWorx: beamBroken=%s | status=%s",
+            beam_broken,
+            response.status_code
+        )
+
+    except Exception as e:
+        log.error("Eroare ThingWorx: %s", e)
+
+# ─────────────────────────────────────────────
+# Monitorizare senzor
+# ─────────────────────────────────────────────
+def main():
+    last_state = None
+
+    while True:
+        beam_broken = not sensor.is_active
+
+        if beam_broken != last_state:
+            send_to_thingworx(beam_broken)
+            last_state = beam_broken
+
+        time.sleep(SENSOR_POLL_INTERVAL)
+
+if _name_ == "_main_":
+    main()
