@@ -1,4 +1,4 @@
-# 🏭 Conveyor Product Counter — ThingWorx IoT System
+# Conveyor Product Counter — ThingWorx IoT System
 
 > **ThingWorx 9.3 + Raspberry Pi 5 + Breakbeam IR Sensor**  
 > Automated product counting on an industrial conveyor line with real-time monitoring, alert detection, and web dashboard.
