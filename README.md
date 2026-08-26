@@ -315,4 +315,4 @@ var params5m = { ..., endTime: acum, ... };
 
 ---
 
-*Project by: LI1_3_2025 — ThingWorx 9.3 build b2636*
+*Project by: Teodor Popa-Ghiorghici — ThingWorx 9.3 build b2636*
